@@ -47,8 +47,14 @@ def make_subspack(args):
     tty.debug("adding padding if requested")
     add_padding(prefix, args)
     add_upstream(prefix, args.add_upstream)
+    tty.debug("preloading caches...")
+    preload_caches(prefix)
 
 
+def preload_caches(prefix):
+    cmd = f". {prefix}/setup-env.sh; spack buildcache list -al > /tmp/f1 2>&1  & spack spec -Il zlib > /tmp/f2 2>&1 &  wait; wait"
+    os.system(cmd)
+    
 def add_upstream_origin(src, dest):
     """if the upstream repository at src has an "origin", add it to the repostory and make the current origin "upstream" """
     path = None
