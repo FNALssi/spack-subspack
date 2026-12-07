@@ -244,8 +244,12 @@ def quick_clone_repos(prefix, args):
 def quick_clone_ext(prefix, args):
     git = spack.util.git.git(required=True)
     extensions = spack.extensions.get_extension_paths()
+    done_exts = set()
     for path in extensions:
         base = os.path.basename(path)
+        if base in done_exts:
+            continue
+        done_exts.add(base)
         if os.path.exists(f"{path}/.git"):
             dest = f"{prefix}/var/spack/extensions/{base}"
             try:
@@ -351,6 +355,10 @@ def clone_various_configs(prefix, args):
             root = spack.util.path.canonicalize_path(uroot)
 
     with tmp_env("SPACK_ROOT", prefix):
+        # active environments in cvmfs make 'spack bootstrap root blow' chunks
+        if "SPACK_ENV" in os.environ:
+            del os.environ["SPACK_ENV"]
+            del os.environ["SPACK_ENV_VIEW"]
         os.system(f"{prefix}/bin/spack bootstrap root {root} > /dev/null")
 
 
