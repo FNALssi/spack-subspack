@@ -52,7 +52,7 @@ def make_subspack(args):
 
 
 def preload_caches(prefix):
-    cmd = f". {prefix}/setup-env.sh; spack buildcache list -al > /tmp/f1 2>&1  & spack spec -Il zlib > /tmp/f2 2>&1 &  wait; wait"
+    cmd = f". {prefix}/setup-env.sh; spack buildcache list -al > /dev/null 2>&1  & spack spec -Il zlib > /dev/null 2>&1 &  wait; wait"
     os.system(cmd)
     
 def add_upstream_origin(src, dest):
