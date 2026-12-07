@@ -114,6 +114,9 @@ def refresh_upstream_environments():
                     os.symlink(dir, f"{spack_root}/var/spack/environments/{base}")
                     tty.info(f"Added upstream link for {base}")
                 except FileExistsError:
+                    # this happens in sub-subspacks, as the parent
+                    # symlinks to the grandparent, so we see it twice
+                    #
                     tty.debug(f"...already exists")
             else:
                 tty.debug(f"...already exists")
