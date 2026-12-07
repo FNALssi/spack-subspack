@@ -51,6 +51,7 @@ def setup_parser(subparser):
     )
     subparser.add_argument(
         "prefix",
+        nargs="?",
         help="location of new subspack instance",
     )
     subparser.add_argument(
@@ -70,6 +71,12 @@ def setup_parser(subparser):
         action="store_true",
         default=False,
         help="Share spack bootstrap area with upstream",
+    )
+    subparser.add_argument(
+        "--refresh-upstream-environments",
+        action="store_true",
+        default=False,
+        help="Only refresh environments symlinked from upstream in current Spack instance -- ignores other options",
     )
 
 

@@ -27,6 +27,8 @@ config = spack.config.CONFIG
 
 def make_subspack(args):
     """find prefix, call sub-steps"""
+    if args.refresh_upstream_environments:
+        return refresh_upstream_environments() 
     prefix = spack.util.path.canonicalize_path(args.prefix)
     tty.debug("Cloning spack repo...")
     quick_clone(prefix, args)
@@ -50,7 +52,70 @@ def make_subspack(args):
     tty.debug("preloading caches...")
     preload_caches(prefix)
 
+def refresh_upstream_environments():
+    spack_root = os.environ['SPACK_ROOT']
+    cmd = f"spack config get upstreams"
+    with os.popen(cmd, "r") as f:
+        upstreams = syaml.load(f)
 
+    upstream_roots = set()
+    for k in upstreams["upstreams"]:
+        found = False
+        upstream_install_tree = upstreams["upstreams"][k]["install_tree"]
+        d = upstream_install_tree.replace('/__spack_path_placeholder__','')
+        d0 = f"{d}/spack/current/NULL"
+        d1 = os.path.dirname(d)
+        d2 = os.path.dirname(d1)
+        d3 = os.path.dirname(d2)
+        dlist = [d, d0, d1, d2, d3]
+        for d in dlist:
+            if os.path.exists(f"{d}/lib/spack/spack"):
+                upstream_roots.add(d)
+                found = True
+        if not found:
+            tty.error(f"Could not find Spack root for upstream '{k}' tried {dlist}")
+ 
+    #
+    # make set of existing linked environments, 
+    # ...and clean out any symlinks to nothing
+    #
+    existing_env_links = set()
+
+    for dir in glob.glob(f"{spack_root}/var/spack/environments/*"):
+        done_chasing = False
+        lto = dir
+        while not done_chasing:
+            try:
+                lto = os.readlink(lto)
+            except OSError:
+                done_chasing = True
+        if lto == dir:
+            continue
+        base = os.path.basename(dir)
+        if not os.path.exists(lto):
+            tty.info(f"Removing environment link for {base}: upstream is gone")
+            os.unlink(dir)
+        else:
+            tty.debug(f"Existing: {lto}")
+            existing_env_links.add(lto)
+
+    #
+    # add symlinks for any upstream envs we do not have
+    #
+    for upr in upstream_roots:
+        for dir in glob.glob(f"{upr}/var/spack/environments/*"):
+            tty.debug(f"Checking: {dir}")
+            if not dir in existing_env_links:
+                base = os.path.basename(dir)
+                try:
+                    os.symlink(dir, f"{spack_root}/var/spack/environments/{base}")
+                    tty.info(f"Added upstream link for {base}")
+                except FileExistsError:
+                    tty.debug(f"...already exists")
+            else:
+                tty.debug(f"...already exists")
+
+      
 def preload_caches(prefix):
     cmd = f"""
         . {prefix}/setup-env.sh
