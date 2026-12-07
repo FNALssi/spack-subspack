@@ -29,6 +29,9 @@ def make_subspack(args):
     """find prefix, call sub-steps"""
     if args.refresh_upstream_environments:
         return refresh_upstream_environments() 
+    if not args.prefix:
+        tty.error("install directory prefix argument is required")
+        exit(1)
     prefix = spack.util.path.canonicalize_path(args.prefix)
     tty.debug("Cloning spack repo...")
     quick_clone(prefix, args)
