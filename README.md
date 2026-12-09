@@ -2,7 +2,7 @@
 
 ## Spack-subspack
 
-a [Spack extension](https://spack.readthedocs.io/en/latest/extensions.html#custom-extensions) to maked "subspack" instances; a new spack area which is connected via "upstream.yaml" configs ton an existing spack area, generally for development, adding extra packages, etc.
+a [Spack extension](https://spack.readthedocs.io/en/latest/extensions.html#custom-extensions) to make "subspack" instances; a new spack area which is connected via "upstream.yaml" configs to an existing spack area, generally for development, adding extra packages, etc.
 
 This includes:
 * cloning relevant config files
@@ -17,7 +17,7 @@ In most cases you can just do:
 
 but there are a few option flags that are often useful
   
-* --with-padding includes 'padded_width: 255' in the config.yaml of the new instance
+* --with-padding includes 'padded_width: 255' in the config.yaml of the new instance -- useful for development instances
 * --local-env environment_name  besides the usual symlinking of environments in the subspack, copy the environment "environment_name" as "local_environment_name" (i.e with the prefix "local_") 
 * --dev-pkg pkg@ver  Run a 'spack develop pkg@ver' in the local environment copies, above; can be repeated for multiple packages. 'ver' should usually be 'develop' or 'main' etc.
 
