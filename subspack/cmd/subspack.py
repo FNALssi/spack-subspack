@@ -2,6 +2,7 @@ import sys
 import spack.config
 from spack.extensions import subspack as subspackext
 
+subspack_version="1.0"
 description = "make a development spack with current spack as upstream"
 section = "basic"
 level = "short"
@@ -78,8 +79,17 @@ def setup_parser(subparser):
         default=False,
         help="Only refresh environments symlinked from upstream in current Spack instance -- ignores other options",
     )
+    subparser.add_argument(
+        "--version",
+        action="store_true",
+        default=False,
+        help="Print spack version and exit",
+    )
 
 
 def subspack(parser, args):
     # print("parser is " + repr(parser) + "args: " + repr(args))
+    if args.version:
+        print(f"spack-subspack verison: {subspack_version}")
+        exit(0)
     subspackext.make_subspack(args)
